@@ -1,0 +1,28 @@
+name: Docs
+description: Something in the PRD, architecture docs, or OpenSpec specs is wrong, missing, or unclear.
+labels: ['documentation', 'needs-triage']
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: File path or section in `docs/prd.md`, `docs/architecture.md`, `openspec/specs/`, `README.md`, or `AGENTS.md`.
+      placeholder: docs/architecture.md, "Section 4.3 Offline Policies"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing
+      placeholder: The QueueUntilOnline TTL behavior is ambiguous when multiple nodes share the same capability.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should say instead
+      description: Optional. Clarify what you expected to read or verified to be accurate.
+    validations:
+      required: false

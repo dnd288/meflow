@@ -1,0 +1,11 @@
+# Issues are the starting point for every change in MeFlow (see CONTRIBUTING.md).
+# Blank issues are disabled so every bug, feature, spec change, or docs gap
+# arrives with the context required for triage and OpenSpec alignment.
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & Setup Help (Discussions)
+    url: https://github.com/dnd288/meflow/discussions
+    about: Not sure whether it is a bug or need help deploying MeFlow / meflow-node? Ask here.
+  - name: Product & Architecture Docs
+    url: https://github.com/dnd288/meflow/tree/main/docs
+    about: Read the PRD and System Architecture Blueprint before proposing new capabilities.

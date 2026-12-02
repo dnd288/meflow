@@ -1,0 +1,64 @@
+schema: spec-driven
+
+context: |
+  Language: en
+  All OpenSpec proposals, specs, designs, and tasks must be written in English.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Project: MeFlow (https://github.com/dnd288/meflow)
+  Category: Multi-Tenant Mezon Bot & Workflow Automation SaaS for SMEs
+
+  Tech Stack:
+  - Backend / Worker: .NET 10, ASP.NET Core Web API (MeFlow.slnx)
+  - Mezon Integration: Mezon.Net.Sdk (Mezon.NET) — Official Shared Bot, BYO Enterprise Bots, Shadow/Desktop MCP
+  - Workflow Engine: Elsa Workflows 3.10+ (Elsa.Tenants + Elsa Studio)
+  - Persistence: EF Core 10 supporting PostgreSQL (Npgsql, SaaS default), Azure SQL (SqlServer), and SQLite (WAL, self-host/dev)
+  - Edge / Hybrid Execution: SignalR Cloud Hub <-> Outbound-only On-Prem / Desktop meflow-node agent (HTTPS/WSS :443)
+  - Frontend: Blazor WebAssembly Hosted + Graphite Design System + Embedded Elsa Studio
+  - Scale & Observability: Redis (SignalR Backplane, Distributed Locks, L2 Cache), OpenTelemetry (OTLP)
+
+  Product Behavior Language:
+  - Write proposals and specs in user-facing and system-contract observable behavior language.
+  - Put internal class names, SQL queries, and implementation mechanics in design.md or tasks.md unless the mechanism is part of the public contract (such as SignalR protocol or Plugin SDK interfaces).
+
+  Non-Negotiable Architecture & Security Invariants:
+  1. Strict Tenant Isolation: Every business entity must implement ITenantScoped and be enforced by EF Core Global Query Filters and Elsa.Tenants isolation. Zero cross-tenant leakage.
+  2. Zero-Trust Workflow Sandboxing: C# Evaluator is strictly disabled on Cloud Hub for regular tenants. Only Liquid templates and bounded Jint JavaScript sandboxes are allowed. Internal shell/CLI/DB access runs only on that tenant's own meflow-node.
+  3. Mezon Interaction Security: InteractionActorTrust.ClientSupplied must never be trusted blindly. Interactive buttons require apv:<ulid>:<hmac-sha256> CustomId validation, DB TenantId + AllowedActorUserIds + Pending status checks, and atomic optimistic concurrency locking (PENDING -> PROCESSING).
+  4. Reliability & Idempotency: Transactional Outbox + Idempotency Keys guarantee exactly-once external side effects across double-clicks, retries, and reconnects.
+  5. Cross-Platform Edge Node: meflow-node must work consistently on Linux, macOS, and Windows with outbound-only connectivity and explicit OfflinePolicy (QueueUntilOnline, Fallback, FailFast).
+  6. Secrets Hygiene & Telemetry: Credentials are encrypted per-tenant via ASP.NET Core Data Protection / KMS, never returned in plaintext or logged, and all flows emit OTel traces/logs tagged with tenant_id, workflow_instance_id, correlation_id, and node_id.
+  7. Diagrams & Visuals: Use Archify (`docs/diagrams/` + `<picture>` dual-theme SVGs and interactive HTML) for all architecture, workflow, sequence, or ERD diagrams; do not write Mermaid code blocks.
+
+rules:
+  proposal:
+    - Reference the tracking GitHub Issue in the header or Impact section (`GitHub Issue: #<id>`) and the target delivery Phase (`Phase 1`, `Phase 2`, or `Phase 3`)
+    - Map Capabilities strictly to canonical paths listed in `openspec/specs/README.md` (reuse existing capability paths rather than inventing near-duplicates)
+    - Explicitly flag any impact on Tenant Isolation, Workflow Sandboxing, Mezon Interaction Security, or Hub<->Node Protocol
+    - Keep proposals concise and focused on WHY and WHAT, leaving implementation details to design.md
+  specs:
+    - Express requirements as observable product/system contracts using SHALL/MUST
+    - Include explicit cross-tenant isolation scenarios for any requirement touching persisted data, caches, queues, workflows, or credentials
+    - Include ClientSupplied actor-trust validation and double-click idempotency scenarios for any requirement involving Mezon interactive cards or approval buttons
+    - Include cross-platform (Linux, macOS, Windows) and OfflinePolicy (QueueUntilOnline, Fallback, FailFast) scenarios for any requirement involving meflow-node execution
+    - Include secret-redaction and unauthenticated/unauthorized rejection scenarios for APIs and CredentialVault flows
+  design:
+    - Verify and document compliance with the MeFlow.slnx dependency DAG (Plugins/* may reference only MeFlow.Abstractions)
+    - Document multi-provider EF Core 10 considerations across PostgreSQL (Npgsql), Azure SQL (SqlServer), and SQLite (WAL)
+    - Document security threat mitigations, sandbox resource limits, and concurrency/idempotency guarantees
+    - Explain technical decisions with rationale and alternatives considered; resolve open questions before generating tasks
+    - Use Archify (`docs/diagrams/` + `<picture>` dual-theme SVGs and interactive HTML) for any architecture, workflow, sequence, or ERD diagram; never embed Mermaid code blocks
+  tasks:
+    - Use checkbox format `- [ ] X.Y Task description` grouped under numbered `##` headings ordered by dependency
+    - Include an explicit verification method (unit test, Testcontainers integration test, CLI command, or observable check) inside every task description
+    - Land unit/integration tests and relevant documentation within the same task group as the implementation—never defer all tests to a final group
+
+operations:
+  apply:
+    guidance:
+      - Check `AGENTS.md` and the relevant `.agents/skills/meflow-*/SKILL.md` before modifying code
+      - Ensure all tests in the modified task group pass before checking off `[x]`
+  archive:
+    guidance:
+      - Confirm `openspec validate --all`, `dotnet test`, and the `meflow-verify-security` checklist pass before archiving
+      - Summarize merged specs and update the linked GitHub Issue status

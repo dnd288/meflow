@@ -1,0 +1,86 @@
+name: Feature request
+description: Something MeFlow should do that it does not do yet.
+labels: ['enhancement', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We're looking for more than a proposed solution here: we want to understand the
+        problem, who it affects, and how it fits MeFlow's multi-tenant Hybrid Cloud
+        architecture.
+
+        You don't need all the answers. If an AI coding agent drafted this, please read it
+        through first — an agent usually argues from one workflow alone.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem, in one or two sentences
+      description: What you were trying to automate or achieve, and where MeFlow got in the way. Describe the problem, not the solution.
+      placeholder: Our finance approvers need multi-tier threshold routing before an expense approval resumes.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: persona
+    attributes:
+      label: Primary Target Persona
+      options:
+        - SME Owner / Ops Manager
+        - Internal IT / Tech Lead
+        - Mezon End User
+        - Plugin / Extension Developer
+        - Platform Operator (Self-Host / SaaS)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: PRD Module / Area
+      options:
+        - Bot Setup & Multi-Tenant Onboarding (FR-1)
+        - Visual Workflow Studio & SME Template Store (FR-2)
+        - Plugins & Edge Node Integrations (FR-3)
+        - Human-in-the-Loop Approval Center (FR-4)
+        - Multi-Tenant Workspace, Vault & Quotas (FR-5)
+        - Observability / Reliability / Deployment (NFR)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Execution Surface & Security Impact
+      description: Where would this run, and does it cross the Cloud <-> Edge boundary?
+      options:
+        - Cloud Control Plane (MeFlow.Hub / Elsa / Blazor)
+        - On-Prem / Desktop Edge Node (meflow-node)
+        - Both Cloud + Edge (requires Tenant Isolation & Protocol review)
+        - Web Portal / Elsa Studio only
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: Alternatives you considered
+      description: Existing activities, Liquid/Jint expressions, plugins, or workarounds you reached for, and why each fell short.
+    validations:
+      required: false
+
+  - type: textarea
+    id: tradeoff
+    attributes:
+      label: Why it's worth the added complexity
+      description: Optional. Every capability adds schema, UI, security, and multi-provider maintenance weight. Tell us why this carries its weight.
+    validations:
+      required: false
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you have in mind
+      description: Optional. If we agree the problem is worth solving, it becomes an `approved` OpenSpec Change Proposal from there.
+    validations:
+      required: false

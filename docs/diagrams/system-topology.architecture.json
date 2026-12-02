@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "MeFlow — Hybrid Cloud System Topology",
+    "subtitle": "Multi-Tenant Cloud Control Plane (.NET 10) + Outbound On-Prem / Desktop Edge Nodes (SignalR WSS :443)",
+    "locale": "en",
+    "output": "docs/diagrams/system-topology.html",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [48, 80],
+    "cols": 4,
+    "cellW": 240,
+    "cellH": 86,
+    "gapX": 64,
+    "gapY": 80
+  },
+  "components": [
+    {
+      "id": "mezon_app",
+      "type": "external",
+      "label": "Mezon App",
+      "sublabel": "Commands, Mentions, DM Cards",
+      "tag": "Client Surface",
+      "row": 0,
+      "col": 1,
+      "size": [220, 76]
+    },
+    {
+      "id": "blazor_portal",
+      "type": "frontend",
+      "label": "Blazor WASM Portal",
+      "sublabel": "Graphite UI & Elsa Studio",
+      "tag": "Browser / Mobile",
+      "row": 0,
+      "col": 2,
+      "size": [220, 76]
+    },
+    {
+      "id": "asp_api",
+      "type": "backend",
+      "label": "ASP.NET Core API & OAuth2",
+      "sublabel": "/api/v1/*, Tenants, Vault, Quotas",
+      "tag": "Control Plane",
+      "row": 1,
+      "col": 0,
+      "size": [220, 76]
+    },
+    {
+      "id": "mezon_core",
+      "type": "security",
+      "label": "Mezon Platform Core",
+      "sublabel": "Bot Pool, 3.2KB Chunker, HMAC",
+      "tag": "Mezon.Net.Sdk",
+      "row": 1,
+      "col": 1,
+      "size": [220, 76],
+      "emphasis": true
+    },
+    {
+      "id": "elsa_engine",
+      "type": "backend",
+      "label": "Elsa Workflows 3.10+",
+      "sublabel": "Elsa.Tenants, Jint/Liquid, Bookmarks",
+      "tag": "No C# Eval",
+      "row": 1,
+      "col": 2,
+      "size": [220, 76]
+    },
+    {
+      "id": "otel_exporter",
+      "type": "cloud",
+      "label": "OpenTelemetry Exporter",
+      "sublabel": "OTLP -> Blazo / Tempo / Jaeger",
+      "tag": "NFR-5",
+      "row": 1,
+      "col": 3,
+      "size": [220, 76]
+    },
+    {
+      "id": "domain_core",
+      "type": "backend",
+      "label": "MeFlow Domain Services",
+      "sublabel": "ApprovalHub, NodeRouter, Outbox",
+      "tag": "MeFlow.Core",
+      "row": 2,
+      "col": 1,
+      "size": [220, 76],
+      "emphasis": true
+    },
+    {
+      "id": "signalr_gw",
+      "type": "messagebus",
+      "label": "SignalR Gateway",
+      "sublabel": "/hubs/nodes & /hubs/portal",
+      "tag": "WSS :443",
+      "row": 2,
+      "col": 2,
+      "size": [220, 76],
+      "emphasis": true
+    },
+    {
+      "id": "primary_db",
+      "type": "database",
+      "label": "Primary DB (EF Core 10)",
+      "sublabel": "Postgres / Azure SQL / SQLite",
+      "brand": "postgresql",
+      "row": 3,
+      "col": 0,
+      "size": [220, 78]
+    },
+    {
+      "id": "redis_scale",
+      "type": "database",
+      "label": "Redis Backbone",
+      "sublabel": "Backplane, L2 Cache, Dist Locks",
+      "brand": "redis",
+      "row": 3,
+      "col": 1,
+      "size": [220, 78]
+    },
+    {
+      "id": "async_broker",
+      "type": "messagebus",
+      "label": "Async Broker (GA Scale)",
+      "sublabel": "RabbitMQ / Azure Service Bus",
+      "row": 3,
+      "col": 2,
+      "size": [220, 78]
+    },
+    {
+      "id": "edge_office",
+      "type": "external",
+      "label": "meflow-node (Office)",
+      "sublabel": "ERP / MISA / Odoo / SQL Internal",
+      "tag": "Edge Node",
+      "row": 4,
+      "col": 0,
+      "size": [220, 76]
+    },
+    {
+      "id": "edge_dev",
+      "type": "external",
+      "label": "meflow-node (Dev)",
+      "sublabel": "Mezon MCP (:3179), Agent, git/gh",
+      "tag": "Edge Node",
+      "row": 4,
+      "col": 1,
+      "size": [220, 76]
+    },
+    {
+      "id": "edge_mail",
+      "type": "external",
+      "label": "meflow-node (Mail)",
+      "sublabel": "IMAP / SMTP & Gmail Mail Client",
+      "tag": "Edge Node",
+      "row": 4,
+      "col": 2,
+      "size": [220, 76]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Client Surface",
+      "wraps": ["mezon_app", "blazor_portal"],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "MeFlow Cloud Control Plane (.NET 10 — Multi-Replica Ready)",
+      "wraps": ["asp_api", "mezon_core", "elsa_engine", "otel_exporter", "domain_core", "signalr_gw"],
+      "pad": 22
+    },
+    {
+      "kind": "security-group",
+      "label": "Persistence & Scale Backbone",
+      "wraps": ["primary_db", "redis_scale", "async_broker"],
+      "pad": 18
+    },
+    {
+      "kind": "security-group",
+      "label": "SME On-Prem / Desktop Edge Nodes (Outbound HTTPS:443 — Zero Inbound Ports)",
+      "wraps": ["edge_office", "edge_dev", "edge_mail"],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    { "id": "mz_to_core", "from": "mezon_app", "to": "mezon_core", "label": "Mezon TCP/WSS", "variant": "emphasis" },
+    { "id": "portal_to_api", "from": "blazor_portal", "to": "asp_api", "label": "HTTPS REST" },
+    { "id": "portal_to_gw", "from": "blazor_portal", "to": "signalr_gw", "label": "SignalR /hubs/portal" },
+    { "id": "api_to_domain", "from": "asp_api", "to": "domain_core", "label": "Commands" },
+    { "id": "mezon_to_domain", "from": "mezon_core", "to": "domain_core", "label": "Verified Events", "variant": "security" },
+    { "id": "elsa_to_domain", "from": "elsa_engine", "to": "domain_core", "label": "Thin Adapters" },
+    { "id": "domain_to_gw", "from": "domain_core", "to": "signalr_gw", "label": "Dispatch & Sync", "variant": "emphasis", "labelDy": -16 },
+    { "id": "domain_to_otel", "from": "domain_core", "to": "otel_exporter", "label": "OTLP Spans" },
+    { "id": "domain_to_db", "from": "domain_core", "to": "primary_db", "label": "EF Core 10" },
+    { "id": "elsa_to_db", "from": "elsa_engine", "to": "primary_db", "label": "Elsa Store" },
+    { "id": "mezon_to_redis", "from": "mezon_core", "to": "redis_scale", "label": "L2 Cache", "fromSide": "left", "toSide": "left" },
+    { "id": "gw_to_redis", "from": "signalr_gw", "to": "redis_scale", "label": "Backplane" },
+    { "id": "domain_to_mq", "from": "domain_core", "to": "async_broker", "label": "Scale-out", "variant": "dashed" },
+    { "id": "edge_office_gw", "from": "edge_office", "to": "signalr_gw", "label": "Outbound WSS", "variant": "security" },
+    { "id": "edge_dev_gw", "from": "edge_dev", "to": "signalr_gw", "label": "Outbound WSS", "variant": "security" },
+    { "id": "edge_mail_gw", "from": "edge_mail", "to": "signalr_gw", "label": "Outbound WSS", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Security & Isolation Boundaries",
+      "items": [
+        "Every tenant table and Elsa store isolates data by TenantId.",
+        "C# Evaluator is disabled on Cloud Hub; internal CLI/DB runs only on tenant-owned meflow-node.",
+        "Mezon buttons require apv:<ulid>:<hmac> + DB check + atomic PENDING -> PROCESSING lock."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Hybrid Outbound Edge Execution",
+      "items": [
+        "meflow-node connects outbound over HTTPS/SignalR (:443) with zero inbound firewall ports.",
+        "NodeRouter dispatches jobs by capability + label and enforces QueueUntilOnline / Fallback / FailFast."
+      ]
+    }
+  ]
+}

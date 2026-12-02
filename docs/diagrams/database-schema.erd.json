@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "MeFlow — Multi-Provider Database Schema (EF Core 10)",
+    "subtitle": "Tenant-scoped persistence across PostgreSQL (Npgsql), Azure SQL, and SQLite (WAL)",
+    "locale": "en",
+    "output": "docs/diagrams/database-schema.html",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 84,
+    "gapY": 56
+  },
+  "entities": [
+    {
+      "id": "tenant_users",
+      "label": "TENANT_USERS",
+      "tag": "tenancy",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "tenant_id", "type": "uuid", "key": "fk", "references": "tenants.id" },
+        { "name": "mezon_user_id", "type": "varchar(64)" },
+        { "name": "role", "type": "varchar(24)" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "mezon_bots",
+      "label": "MEZON_BOTS",
+      "tag": "mezon",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "tenant_id", "type": "uuid", "key": "fk", "references": "tenants.id" },
+        { "name": "bot_id", "type": "bigint" },
+        { "name": "mode", "type": "varchar(16)" },
+        { "name": "clan_id", "type": "varchar(64)" },
+        { "name": "encrypted_token", "type": "bytea" },
+        { "name": "status", "type": "varchar(24)" }
+      ]
+    },
+    {
+      "id": "nodes",
+      "label": "NODES",
+      "tag": "edge",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "tenant_id", "type": "uuid", "key": "fk", "references": "tenants.id" },
+        { "name": "name", "type": "varchar(120)" },
+        { "name": "token_hash", "type": "varchar(128)", "key": "uk" },
+        { "name": "labels", "type": "jsonb" },
+        { "name": "capabilities", "type": "jsonb" },
+        { "name": "status", "type": "varchar(16)" },
+        { "name": "last_heartbeat_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "credentials",
+      "label": "CREDENTIALS",
+      "tag": "vault",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "tenant_id", "type": "uuid", "key": "fk", "references": "tenants.id" },
+        { "name": "name", "type": "varchar(120)" },
+        { "name": "provider", "type": "varchar(48)" },
+        { "name": "ciphertext", "type": "bytea" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "tenants",
+      "label": "TENANTS",
+      "tag": "root",
+      "row": 1,
+      "col": 1,
+      "emphasis": true,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "slug", "type": "varchar(64)", "key": "uk" },
+        { "name": "name", "type": "varchar(120)" },
+        { "name": "plan_tier", "type": "varchar(24)" },
+        { "name": "quota_limits", "type": "jsonb" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "audit_logs",
+      "label": "AUDIT_LOGS",
+      "tag": "security",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "tenant_id", "type": "uuid", "key": "fk", "references": "tenants.id" },
+        { "name": "actor_id", "type": "varchar(64)" },
+        { "name": "action", "type": "varchar(64)" },
+        { "name": "resource", "type": "varchar(128)" },
+        { "name": "created_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "checkpoints",
+      "label": "CHECKPOINTS",
+      "tag": "elsa",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "tenant_id", "type": "uuid", "key": "fk", "references": "tenants.id" },
+        { "name": "workflow_instance_id", "type": "varchar(64)" },
+        { "name": "state", "type": "jsonb" },
+        { "name": "updated_at", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "approvals",
+      "label": "APPROVALS",
+      "tag": "hitl",
+      "row": 2,
+      "col": 1,
+      "emphasis": true,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "tenant_id", "type": "uuid", "key": "fk", "references": "tenants.id" },
+        { "name": "workflow_instance_id", "type": "varchar(64)" },
+        { "name": "bookmark_id", "type": "varchar(64)" },
+        { "name": "status", "type": "varchar(24)" },
+        { "name": "card_spec", "type": "jsonb" },
+        { "name": "draft_text", "type": "text" },
+        { "name": "dm_channel_id", "type": "varchar(64)" },
+        { "name": "dm_message_id", "type": "varchar(64)" },
+        { "name": "row_version", "type": "int" }
+      ]
+    },
+    {
+      "id": "jobs",
+      "label": "JOBS",
+      "tag": "edge",
+      "row": 2,
+      "col": 2,
+      "emphasis": true,
+      "attributes": [
+        { "name": "id", "type": "uuid", "key": "pk" },
+        { "name": "tenant_id", "type": "uuid", "key": "fk", "references": "tenants.id" },
+        { "name": "approval_id", "type": "uuid", "key": "fk", "references": "approvals.id" },
+        { "name": "idempotency_key", "type": "varchar(128)", "key": "uk" },
+        { "name": "capability", "type": "varchar(96)" },
+        { "name": "assigned_node_id", "type": "uuid" },
+        { "name": "offline_policy", "type": "varchar(24)" },
+        { "name": "status", "type": "varchar(24)" },
+        { "name": "payload", "type": "jsonb" },
+        { "name": "result", "type": "jsonb" },
+        { "name": "expires_at", "type": "timestamptz" }
+      ]
+    }
+  ],
+  "relationships": [
+    { "id": "users_tenant", "from": "tenant_users", "to": "tenants", "label": "belongs to", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "bots_tenant", "from": "mezon_bots", "to": "tenants", "label": "owns", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "nodes_tenant", "from": "nodes", "to": "tenants", "label": "registers", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "creds_tenant", "from": "credentials", "to": "tenants", "label": "stores", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "audit_tenant", "from": "audit_logs", "to": "tenants", "label": "records", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "ckpt_tenant", "from": "checkpoints", "to": "tenants", "label": "saves", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "apv_tenant", "from": "approvals", "to": "tenants", "label": "tracks", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "jobs_tenant", "from": "jobs", "to": "tenants", "label": "executes", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "jobs_approval", "from": "jobs", "to": "approvals", "label": "triggers", "fromCardinality": "one", "fromOptional": true, "toCardinality": "one", "toOptional": true, "identifying": false, "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Tenant Isolation (NFR-1)",
+      "items": [
+        "Every table except TENANTS implements ITenantScoped { Guid TenantId }.",
+        "MeFlowDbContext applies EF Core Global Query Filters and auto-stamps TenantId in SaveChangesAsync."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Multi-Provider EF Core 10",
+      "items": [
+        "PostgreSQL (Npgsql): JSONB, FOR UPDATE SKIP LOCKED, composite (tenant_id, status) indexes.",
+        "Azure SQL & SQLite (WAL): supported seamlessly via provider-specific configuration."
+      ]
+    }
+  ]
+}

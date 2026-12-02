@@ -1,0 +1,135 @@
+name: Bug report
+description: Something in MeFlow does not work the way it should.
+labels: ['bug', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this.
+
+        What helps most here is reproducibility. If a coding agent wrote this report,
+        please read it through and verify it accurately reflects what you hit.
+        **Always redact Mezon bot tokens, node tokens, API keys, and private credentials before posting.**
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: What you were trying to do
+      description: The workflow or operational task you were running, not just the symptom.
+      placeholder: Resuming an approval card from a Mezon DM button click after Hub restart.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - MeFlow.Hub (API / SignalR / OAuth2)
+        - MeFlow.Node (meflow-node Edge Agent)
+        - MeFlow.Mezon (Bot Pool / Cards / Interaction Guard)
+        - MeFlow.Workflows.Elsa (Elsa Runtime / Sandbox / Bookmarks)
+        - MeFlow.Web.Client / Elsa Studio
+        - MeFlow.Persistence (EF Core / Migrations)
+        - Plugins (src/Plugins/*)
+        - OpenSpec / Repo Tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened
+      description: Actual behavior, error output, or logs (redact all tokens, secrets, and personal data).
+      placeholder: Clicking [Approve] in Mezon DM returned a 409/timeout and the Elsa workflow remained suspended.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+      placeholder: Approval status transitions PENDING -> PROCESSING -> APPROVED once and resumes the Elsa bookmark.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal steps to reproduce
+      description: The shortest path from a clean setup to the failure.
+      placeholder: |
+        1. Start MeFlow.Hub with PostgreSQL
+        2. Trigger an approval card via Mezon DM
+        3. Restart MeFlow.Hub and click [Approve]
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment_mode
+    attributes:
+      label: Deployment Mode
+      options:
+        - Cloud SaaS (Multi-Tenant)
+        - Self-Host Docker
+        - Local Dev
+    validations:
+      required: true
+
+  - type: dropdown
+    id: db_provider
+    attributes:
+      label: Database Provider
+      options:
+        - PostgreSQL (Npgsql)
+        - Azure SQL / SQL Server
+        - SQLite (WAL)
+        - N/A
+    validations:
+      required: true
+
+  - type: dropdown
+    id: bot_mode
+    attributes:
+      label: Mezon Bot Mode
+      options:
+        - Official Shared Bot
+        - BYO Enterprise Bot
+        - Shadow / Desktop MCP
+        - N/A
+    validations:
+      required: true
+
+  - type: input
+    id: correlation_id
+    attributes:
+      label: Correlation / Workflow Instance ID (Optional)
+      description: OTel `correlation_id`, `workflow_instance_id`, or `node_id` (no secrets).
+      placeholder: wf_01J... / corr_...
+    validations:
+      required: false
+
+  - type: input
+    id: agent
+    attributes:
+      label: Coding agent and model (if AI-assisted)
+      description: Which agent and model were used when hitting or diagnosing this issue, if any.
+      placeholder: Antigravity / Claude Code / OMP / OpenCode
+    validations:
+      required: false
+
+  - type: textarea
+    id: agent_trace
+    attributes:
+      label: Agent session trace (Optional)
+      description: Redacted summary of files read, commands run, and whether the issue repeats across sessions. Remove all tokens and private data first.
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS, .NET SDK, and Node version
+      placeholder: Ubuntu 24.04, .NET 10.0, Node 22.x
+    validations:
+      required: false

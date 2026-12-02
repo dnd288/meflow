@@ -1,31 +1,108 @@
 # MeFlow
 
-> **Nền tảng SaaS tự động hoá Workflow & Bot cho Doanh nghiệp vừa và nhỏ (SMB)** — xây dựng xoay quanh **Mezon**, kết nối nhanh hệ thống nội bộ (ERP, CRM, Git, Email, Ticket) thông qua **Elsa Workflows**, **SignalR Edge Nodes** và cơ chế **Plugin mở rộng**.
+> **Multi-Tenant Mezon Bot & Workflow Automation SaaS for SMEs** — built around **Mezon**, seamlessly connecting internal systems (ERP, CRM, Git, Email, Ticketing) via **Elsa Workflows**, **SignalR Edge Nodes**, and an extensible **Plugin SDK**.
 
 ---
 
-## Tổng quan Công nghệ
+## Architecture Overview
 
-- **Backend / Worker**: `.NET 10`, ASP.NET Core Web API
-- **Mezon Integration**: [`Mezon.NET`](https://github.com/huy-buidoanquang/Mezon.NET) (Bot SDK & Dual/Socket Gateway)
-- **Workflow Engine**: `Elsa Workflows 3.10+` (`Elsa.Tenants` cho Multi-tenancy)
-- **Persistence**: `EF Core 10` hỗ trợ linh hoạt **SQLite** (self-host/dev), **PostgreSQL**, và **Azure SQL** (SaaS Cloud)
-- **Edge / Hybrid Execution**: `SignalR` Cloud Hub ↔ On-Premises / Desktop `meflow-node` agent
-- **Frontend**: `Blazor WebAssembly` + `Elsa Studio` (Visual Workflow Builder & Tenant Console)
+MeFlow separates a **24/7 Multi-Tenant Cloud Control Plane** (`.NET 10`, `Mezon.Net.Sdk`, `Elsa Workflows 3.10+`, `EF Core 10`, `SignalR`, `Blazor WASM`) from outbound-only **Edge Connectors (`meflow-node`)** running inside SME networks without open inbound firewall ports:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/system-topology-dark.svg" />
+    <img src="docs/diagrams/system-topology-light.svg" alt="MeFlow Hybrid Cloud System Topology" width="100%" />
+  </picture>
+</p>
+
+> Explore the interactive viewer: [docs/diagrams/system-topology.html](docs/diagrams/system-topology.html) · Full details & Database ERD: [System Architecture Blueprint](docs/architecture.md)
 
 ---
 
-## Phân biệt MeFlow SaaS vs Mezon Assistant
+## Technology Stack
 
-| | **MeFlow** *(repo này)* | **Mezon Assistant** |
+- **Backend & Worker**: `.NET 10`, ASP.NET Core Web API (`MeFlow.slnx`)
+- **Mezon Integration**: [`Mezon.NET`](https://github.com/huy-buidoanquang/Mezon.NET) (`Mezon.Net.Sdk` Bot SDK & Dual/Socket Gateway)
+- **Workflow Engine**: `Elsa Workflows 3.10+` (`Elsa.Tenants` for multi-tenancy + `Elsa Studio`)
+- **Persistence**: `EF Core 10` supporting **SQLite (WAL)** (self-host/dev), **PostgreSQL (`Npgsql`)**, and **Azure SQL (`SqlServer`)** (Cloud SaaS)
+- **Edge / Hybrid Execution**: Outbound `SignalR` (`wss://<hub>/hubs/nodes`) ↔ On-Premises / Desktop `meflow-node` agent
+- **Frontend**: `Blazor WebAssembly` (Graphite Design System) + Embedded `Elsa Studio` (`/studio`)
+- **Scale & Observability**: `Redis` (SignalR Backplane, Distributed Locks, L2 Cache) & `OpenTelemetry` (OTLP traces/logs)
+
+---
+
+## MeFlow SaaS vs. Mezon Assistant
+
+| | **MeFlow** *(this repository)* | **Mezon Assistant** |
 | --- | --- | --- |
-| **Đối tượng** | Doanh nghiệp SMB / Team nhiều phòng ban (Multi-tenant SaaS) | Cá nhân / Developer đơn lẻ |
-| **Stack** | `.NET 10` + `Mezon.NET` + `Elsa Workflows` + `Blazor WASM` | Go Daemon + Embedded ES Modules + `skills/` cho Coding Agent |
-| **Triển khai** | Cloud SaaS + Hybrid `meflow-node` kết nối mạng nội bộ | 1 binary chạy local / homelab |
+| **Target Audience** | SMEs / Multi-department Teams (Multi-tenant SaaS) | Individuals / Solo Developers |
+| **Stack** | `.NET 10` + `Mezon.NET` + `Elsa Workflows` + `Blazor WASM` | Go Daemon + Embedded ES Modules + `skills/` for Coding Agents |
+| **Deployment** | Cloud SaaS + Hybrid `meflow-node` connecting internal networks | Single binary running locally / homelab |
 
 ---
 
-## Tài liệu thiết kế (Design Docs)
+## Development Workflow (Issue-First & OpenSpec)
 
-- **[Product Requirements Document (PRD)](docs/prd.md)** — Bài toán, chân dung khách hàng SMB, yêu cầu chức năng (Bot Factory, Visual Workflow, Plugin Marketplace, Edge Node, Human-in-the-Loop), NFRs & lộ trình sản phẩm.
-- **[Kiến trúc Hệ thống (System Architecture)](docs/architecture.md)** — Kiến trúc phân tầng, Multi-tenancy với `Elsa.Tenants`, `EF Core 10`, cơ chế Cloud-Edge `SignalR`, Plugin SDK, và mô hình bảo mật.
+MeFlow follows an **Issue-First + Spec-Driven Development** lifecycle powered by [OpenSpec](https://github.com/Fission-AI/OpenSpec):
+
+1. **Issue First**: Every change starts from a GitHub Issue using the structured forms in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE) (`OpenSpec Change Proposal`, `Feature request`, `Bug report`, or `Docs`).
+2. **2-PR Feature Flow**:
+   - **Proposal PR (`Part of #<issue>`)**: Touches only `openspec/changes/<change-id>/` (`proposal.md`, delta `specs/`, `design.md`, `tasks.md`), reusing canonical capabilities from [openspec/specs/README.md](openspec/specs/README.md).
+   - **Implementation PR (`Closes #<issue>`)**: Implements code + unit/Testcontainers tests, checks off `- [x]` in `tasks.md`, and passes security review.
+3. **Archive**: Run `openspec archive <change-id>` after merge to sync delta specs into `openspec/specs/` and update issue lifecycle labels (`openspec:archived`).
+4. **Bugs & Docs**: Use a single PR (`Closes #<issue>`), modifying `openspec/` only when a spec-level behavior contract changes.
+
+### Baseline Verification Commands
+
+```bash
+dotnet build
+dotnet test
+npx --yes @fission-ai/openspec@latest validate --all
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [openspec/config.yaml](openspec/config.yaml) for full contribution rules and spec authoring guidelines.
+
+---
+
+## AI Coding Agents & Skills
+
+This repository is pre-configured for **Antigravity**, **Claude Code**, **Oh My Pi (OMP)**, and **OpenCode**:
+
+- **Engineering Rules**: [AGENTS.md](AGENTS.md) (universal invariants) and [CLAUDE.md](CLAUDE.md) (Claude Code pointer).
+- **Skills** (canonical in [`.agents/skills/`](.agents/skills), symlinked for `.claude/skills/` and `.opencode/skills/`):
+  - Official `openspec-*` workflow skills (`openspec-explore`, `openspec-propose`, `openspec-apply-change`, `openspec-update-change`, `openspec-sync-specs`, `openspec-archive-change`)
+  - `archify` & `archify-pr` — Validated interactive HTML + dual-theme SVG diagrams under `docs/diagrams/` (Archify-only policy; no raw Mermaid blocks)
+  - `meflow-issue-spec-sync` — GitHub Issues, PRs, milestones, and OpenSpec lifecycle sync
+  - `meflow-dotnet-architecture` — `.NET 10` solution DAG, EF Core 10 multi-provider, `ITenantScoped`, Vault, Outbox, OTel
+  - `meflow-mezon-hitl` — `MezonBotPoolManager`, 3.2 KB UTF-16 card chunking, 3-layer `ClientSupplied` guard, DM sync
+  - `meflow-elsa-workflow` — `Elsa.Tenants`, persistent Bookmarks, Jint/Liquid sandbox (C# Evaluator disabled)
+  - `meflow-edge-plugin` — `MeFlow.Abstractions`, outbound `meflow-node`, `NodeRouter`, `OfflinePolicy`, `src/Plugins/*`
+  - `meflow-blazor-studio` — Blazor WASM Graphite UI, Elsa Studio `/studio`, `/hubs/portal` Approval Inbox, dynamic schema forms
+  - `meflow-verify-security` — Pre-PR / pre-archive build, Testcontainers verification, and NFR-1..NFR-6 security audit
+- **Specialized Agents** (mirrored across [`.agents/agents/`](.agents/agents), [`.claude/agents/`](.claude/agents), [`.omp/agents/`](.omp/agents), and [`.opencode/agents/`](.opencode/agents)):
+  - `meflow-architect-spec` — OpenSpec authoring & GitHub Issue/PR coordination (no `src/` edits)
+  - `meflow-backend-engineer` — `Abstractions`, `Protocol`, `Core`, `Persistence`, `Workflows.Elsa`, `Hub`
+  - `meflow-mezon-edge-engineer` — `MeFlow.Mezon`, `MeFlow.Node`, `src/Plugins/*`
+  - `meflow-frontend-engineer` — `MeFlow.Web.Client` (Blazor WASM, Graphite UI, Elsa Studio)
+  - `meflow-security-qa-reviewer` — Read-only verification, Testcontainers, NFR & OpenSpec compliance gate
+
+---
+
+## Roadmap & Tracking
+
+Active roadmap tracking lives on [GitHub Issues & Milestones](https://github.com/dnd288/meflow/issues):
+
+- **Phase 1 — Dogfood MVP (`Tenant #1`)** *(Milestone: `Phase 1: Dogfood MVP`)*:
+  - Tracked by Umbrella Epic [`#7`](https://github.com/dnd288/meflow/issues/7) covering 6 ordered OpenSpec changes ([`#1`](https://github.com/dnd288/meflow/issues/1)–[`#6`](https://github.com/dnd288/meflow/issues/6)): Foundation `.NET 10` + Tenant Isolation, Mezon Bot Pool & 3-Layer Security, Elsa 3.10+ Sandbox & ApprovalHub, Outbound `meflow-node` & Plugin SDK, Blazor Portal + Elsa Studio, and 3 Dogfood Flows (PR Review, Email Triage, Webhook Approval).
+- **Phase 2 — Closed Beta (5–10 SMEs)** *(Milestone: `Phase 2: Closed Beta`)*: Official Shared Bot + Mezon OAuth2 onboarding, SME Template Store, Encrypted Secrets Vault, RBAC, and self-host Docker packaging.
+- **Phase 3 — Public Launch & Plugin Marketplace** *(Milestone: `Phase 3: Public Launch & Marketplace`)*: Billing & quota metering, Redis multi-replica backplane, and third-party Connectors (MISA, KiotViet, Lark, Zalo OA, Odoo).
+
+---
+
+## Documentation Index
+
+- **[Product Requirements Document (PRD)](docs/prd.md)** — Problem statement, SME personas, functional requirements (`FR-1`..`FR-5`), NFRs (`NFR-1`..`NFR-6`), and delivery KPIs.
+- **[System Architecture Blueprint](docs/architecture.md)** — Topology, `.NET 10` solution layout (`MeFlow.slnx`), multi-tenancy & security design, Cloud↔Edge protocol, database schema, and scaling stages.
+- **[Capability Map](openspec/specs/README.md)** — Canonical OpenSpec capability paths under `openspec/specs/`.
+- **[Engineering Rules](AGENTS.md)** — Non-negotiable architectural and security invariants.
+- **[Contributing Guide](CONTRIBUTING.md)** — Issue-First workflow, 2-PR rules, and PR checklist.

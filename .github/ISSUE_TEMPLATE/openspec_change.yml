@@ -1,0 +1,109 @@
+name: OpenSpec Change Proposal
+description: Track a roadmap capability or spec-driven change mapped 1:1 to openspec/changes/<change-id>/.
+title: "[Spec] "
+labels: ['spec', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to track an **OpenSpec Change** from proposal through verification and archive.
+        Feature work follows MeFlow's 2-PR flow (`Part of #<issue>` for the OpenSpec proposal, then `Closes #<issue>` for implementation).
+
+  - type: input
+    id: change_id
+    attributes:
+      label: OpenSpec Change ID
+      description: Kebab-case folder name under `openspec/changes/<change-id>/`.
+      placeholder: mezon-bot-pool-hitl-cards
+    validations:
+      required: true
+
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Delivery Phase
+      options:
+        - Phase 1 — Dogfood MVP
+        - Phase 2 — Closed Beta
+        - Phase 3 — Public Launch & Marketplace
+    validations:
+      required: true
+
+  - type: dropdown
+    id: capability
+    attributes:
+      label: Target Capability (`openspec/specs/README.md`)
+      description: Reuse an existing canonical capability path whenever possible.
+      options:
+        - tenancy/tenant-isolation
+        - tenancy/secrets-vault
+        - tenancy/quotas-billing
+        - mezon/bot-pool
+        - mezon/interactive-cards
+        - workflows/elsa-runtime
+        - workflows/template-store
+        - hitl/approval-center
+        - edge/node-protocol
+        - plugins/plugin-sdk
+        - portal/web-console
+        - observability/telemetry
+        - New capability (specify in Why & Scope below)
+    validations:
+      required: true
+
+  - type: input
+    id: prd_ref
+    attributes:
+      label: PRD / Architecture Reference
+      description: Functional Requirements and NFRs from `docs/prd.md` and `docs/architecture.md`.
+      placeholder: FR-4.1, FR-4.3, NFR-3
+    validations:
+      required: true
+
+  - type: textarea
+    id: why_scope
+    attributes:
+      label: Why & Scope
+      description: Describe the problem, observable user/system outcome, and explicit non-goals.
+      placeholder: |
+        ### Why
+        ...
+        ### In Scope
+        - ...
+        ### Non-Goals
+        - ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: scenarios
+    attributes:
+      label: Key Acceptance Scenarios
+      description: Observable scenarios to encode in `specs/**/spec.md` (include cross-tenant, double-click/idempotency, or cross-platform/OfflinePolicy cases where applicable).
+      placeholder: |
+        - Given Tenant A and Tenant B...
+        - When an invalid HMAC button payload is received...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: security_tenancy
+    attributes:
+      label: Security & Multi-Tenancy Checklist
+      options:
+        - label: Tenant isolation enforced (`ITenantScoped` + EF Core filter + `Elsa.Tenants`)
+        - label: Zero-Trust sandbox preserved (C# Evaluator disabled; shell/DB runs only on `meflow-node`)
+        - label: Mezon `ClientSupplied` guard applied (`apv:<ulid>:<hmac>` + DB check + atomic lock)
+        - label: No plaintext secrets in logs or API responses
+        - label: Idempotency / Transactional Outbox considered for external side effects
+
+  - type: checkboxes
+    id: lifecycle
+    attributes:
+      label: OpenSpec Lifecycle
+      options:
+        - label: Proposal PR merged (`Part of #<issue>`)
+        - label: Delta specs & design approved
+        - label: Tasks implemented & tests passing (`dotnet test`)
+        - label: Verified (`openspec validate --all` + NFR security audit)
+        - label: Archived to `openspec/specs/` (`openspec archive <change-id>`)
