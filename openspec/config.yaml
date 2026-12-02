@@ -32,7 +32,7 @@ context: |
 
 rules:
   proposal:
-    - Reference the tracking GitHub Issue in the header or Impact section (`GitHub Issue: #<id>`) and the target delivery Phase (`Phase 1`, `Phase 2`, or `Phase 3`)
+    - "Reference the tracking GitHub Issue in the header or Impact section (`GitHub Issue: #<id>`) and the target delivery Phase (`Phase 1`, `Phase 2`, or `Phase 3`)"
     - Map Capabilities strictly to canonical paths listed in `openspec/specs/README.md` (reuse existing capability paths rather than inventing near-duplicates)
     - Explicitly flag any impact on Tenant Isolation, Workflow Sandboxing, Mezon Interaction Security, or Hub<->Node Protocol
     - Keep proposals concise and focused on WHY and WHAT, leaving implementation details to design.md

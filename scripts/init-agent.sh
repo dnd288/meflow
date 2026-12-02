@@ -170,7 +170,11 @@ if [[ "$WITH_EXTERNAL" == true ]]; then
     opencode)    os_tools="opencode,agents" ;;
     all)         os_tools="antigravity,claude,oh-my-pi,opencode,agents" ;;
   esac
-  npx --yes @fission-ai/openspec@latest init --tools "$os_tools" --scope project --language en --no-animation --no-copilot-cloud
+  openspec_args=(--tools "$os_tools" --scope project --no-animation --no-copilot-cloud)
+  if [[ ! -f "$REPO_ROOT/openspec/config.yaml" ]]; then
+    openspec_args+=(--language en)
+  fi
+  npx --yes @fission-ai/openspec@latest init "${openspec_args[@]}"
 
   echo "Installing Archify skills..."
   archify_agents=()

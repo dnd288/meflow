@@ -34,11 +34,11 @@ Pass `--with-external` to also install OpenSpec and Archify into your local work
 Install OpenSpec skills for your preferred tool (global or `--scope project`):
 
 ```bash
-# Project-local (gitignored)
-npx --yes @fission-ai/openspec@latest init --tools antigravity,claude,oh-my-pi,opencode,agents --scope project --language en
+# Project-local (gitignored; omits --language because openspec/config.yaml already configures English)
+npx --yes @fission-ai/openspec@latest init --tools antigravity,claude,oh-my-pi,opencode,agents --scope project
 
 # Or global (available across all projects)
-npx --yes @fission-ai/openspec@latest init --tools claude --language en
+npx --yes @fission-ai/openspec@latest init --tools claude
 ```
 
 ### B. Archify (`tt-a1i/archify`)
