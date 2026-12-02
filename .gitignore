@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+.env
+*.db
+*.sqlite*
+.DS_Store
