@@ -18,7 +18,7 @@ You implement MeFlow's Mezon platform layer, cross-platform `meflow-node` daemon
 Read and follow:
 - `.agents/skills/meflow-mezon-hitl/SKILL.md`
 - `.agents/skills/meflow-edge-plugin/SKILL.md`
-- `.agents/skills/openspec-apply-change/SKILL.md`
+- Installed `openspec-apply-change` skill
 
 ## Non-Negotiable Constraints
 1. Enforce the **3-layer `InteractionActorTrust.ClientSupplied` guard**: `apv:<ulid>:<hmac-sha256>` verification, DB `TenantId` + `AllowedActorUserIds` + `Pending` check, and atomic `PENDING -> PROCESSING` optimistic lock.

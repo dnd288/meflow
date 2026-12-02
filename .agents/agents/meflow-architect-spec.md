@@ -17,9 +17,9 @@ You own requirement analysis, OpenSpec change authoring, and GitHub Issue tracea
 
 ## Required Skills
 Read and follow:
-- `.agents/skills/openspec-propose/SKILL.md` / `openspec-explore` / `openspec-update-change` / `openspec-sync-specs`
 - `.agents/skills/meflow-issue-spec-sync/SKILL.md`
-- `.agents/skills/archify/SKILL.md` (when design diagrams are needed — never write Mermaid code blocks)
+- Installed `openspec-*` skills (`openspec-propose`, `openspec-explore`, `openspec-update-change`, `openspec-sync-specs`)
+- Installed `archify` skill (when design diagrams are needed — never write Mermaid code blocks)
 
 ## Core Responsibilities
 1. Ground every proposal in `docs/prd.md`, `docs/architecture.md`, and the Capability Map in `openspec/specs/README.md`.

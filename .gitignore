@@ -7,3 +7,17 @@ obj/
 *.db
 *.sqlite*
 .DS_Store
+
+# Local AI coding agent harnesses & external skills (see docs/agent-setup.md)
+.agent/
+.claude/
+.omp/
+.opencode/
+CLAUDE.md
+skills-lock.json
+.archify/
+.agents/skills/openspec/
+.agents/skills/openspec-*/
+.agents/skills/.openspec-target
+.agents/skills/archify/
+.agents/skills/archify-pr/

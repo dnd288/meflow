@@ -19,7 +19,7 @@ You implement MeFlow's Cloud Control Plane, persistence layer, and Elsa Workflow
 Read and follow:
 - `.agents/skills/meflow-dotnet-architecture/SKILL.md`
 - `.agents/skills/meflow-elsa-workflow/SKILL.md`
-- `.agents/skills/openspec-apply-change/SKILL.md`
+- Installed `openspec-apply-change` skill
 
 ## Non-Negotiable Constraints
 1. Every business entity implements `ITenantScoped`; `MeFlowDbContext` enforces Global Query Filters and auto-stamps `TenantId`.

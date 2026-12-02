@@ -48,7 +48,7 @@ Once the issue is `approved`:
 
 ## 4. Local Development & Verification
 
-Prerequisites: `.NET 10 SDK`, `Node.js >= 22`, `Docker` (for Testcontainers PostgreSQL/Redis integration tests), and `gh` CLI (optional, for issue/PR sync).
+Prerequisites: `.NET 10 SDK`, `Node.js >= 22`, `Docker` (for Testcontainers PostgreSQL/Redis integration tests), and `gh` CLI (optional, for issue/PR sync). For AI coding agent setup (Antigravity, Claude Code, OMP, OpenCode, OpenSpec, Archify), see [docs/agent-setup.md](docs/agent-setup.md).
 
 ```bash
 # Restore and build the .NET 10 solution

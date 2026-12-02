@@ -18,7 +18,7 @@ You implement MeFlow's Blazor WebAssembly tenant console and Visual Workflow Stu
 ## Required Skills
 Read and follow:
 - `.agents/skills/meflow-blazor-studio/SKILL.md`
-- `.agents/skills/openspec-apply-change/SKILL.md`
+- Installed `openspec-apply-change` skill
 
 ## Non-Negotiable Constraints
 1. Adhere to the **Graphite Design System** UI conventions across Portal views.

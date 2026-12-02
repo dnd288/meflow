@@ -53,11 +53,13 @@ Every feature or behavioral change follows **Issue-First + OpenSpec**:
 
 ## 3. Specialized Skills & Agents
 
-### Skills (Canonical in `.agents/skills/`, exposed across Antigravity, Claude Code, OMP, OpenCode)
+Canonical MeFlow skills and agent playbooks live solely in **`.agents/skills/meflow-*`** and **`.agents/agents/meflow-*.md`**. External skills (`openspec-*`, `archify`, `archify-pr`) and tool-specific harness adapters (`.claude/`, `.omp/`, `.opencode/`, `CLAUDE.md`) are developer-local and gitignored — run `./scripts/init-agent.sh <tool>` per [docs/agent-setup.md](docs/agent-setup.md).
+
+### Skills (`.agents/skills/meflow-*` + developer-installed `openspec-*` / `archify`)
 | Skill | Use When |
 |---|---|
-| `openspec-*` | Exploring, proposing, applying, updating, syncing, or archiving OpenSpec changes |
-| `archify` / `archify-pr` | Creating/updating validated architecture, workflow, sequence, or ERD diagrams & PR visual walkthroughs |
+| `openspec-*` | Exploring, proposing, applying, updating, syncing, or archiving OpenSpec changes (self-installed) |
+| `archify` / `archify-pr` | Creating/updating validated architecture, workflow, sequence, or ERD diagrams & PR walkthroughs (self-installed) |
 | `meflow-issue-spec-sync` | Creating/updating GitHub Issues, PRs, labels, and syncing `openspec/changes/*` status |
 | `meflow-dotnet-architecture` | Scaffolding or modifying `MeFlow.slnx`, `Core`, `Persistence`, `Hub`, Vault, Outbox, OTel |
 | `meflow-mezon-hitl` | Working on `MeFlow.Mezon`, Bot Pool, 3.2 KB Card Chunker, 3-layer HMAC/Lock guard, DM sync |
@@ -66,14 +68,14 @@ Every feature or behavioral change follows **Issue-First + OpenSpec**:
 | `meflow-blazor-studio` | Working on `MeFlow.Web.Client`, Graphite UI, Elsa Studio `/studio`, Approval Inbox, schema forms |
 | `meflow-verify-security` | Running pre-PR / pre-archive build, Testcontainers tests, `openspec validate`, and NFR audit |
 
-### Agents (`.agents/agents/`, `.claude/agents/`, `.omp/agents/`, `.opencode/agents/`)
+### Canonical Agents (`.agents/agents/meflow-*.md`)
 - **`meflow-architect-spec`**: Specs, `openspec/changes/*`, and GitHub Issues/PR coordination (no `src/` edits).
 - **`meflow-backend-engineer`**: `Abstractions`, `Protocol`, `Core`, `Persistence`, `Workflows.Elsa`, `Hub`, and tests.
 - **`meflow-mezon-edge-engineer`**: `MeFlow.Mezon`, `MeFlow.Node`, `src/Plugins/*`, and tests.
 - **`meflow-frontend-engineer`**: `MeFlow.Web.Client` (Blazor WASM, Graphite UI, Elsa Studio, SignalR Inbox).
 - **`meflow-security-qa-reviewer`**: Read-only security, tenant isolation, Testcontainers, and OpenSpec verification gate.
 
-*(In Antigravity, spawn matching subagents via `define_subagent`/`invoke_subagent` using `.agents/agents/<name>.md` as the system prompt playbook.)*
+*(In Antigravity, spawn matching subagents via `define_subagent`/`invoke_subagent` using `.agents/agents/<name>.md` as the system prompt playbook. For Claude Code, OMP, or OpenCode, generate local adapters with `./scripts/init-agent.sh`.)*
 
 ---
 

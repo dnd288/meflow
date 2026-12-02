@@ -66,12 +66,20 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [openspec/config.yaml](openspec/confi
 
 ## AI Coding Agents & Skills
 
-This repository is pre-configured for **Antigravity**, **Claude Code**, **Oh My Pi (OMP)**, and **OpenCode**:
+MeFlow keeps a **single canonical source of truth** tracked in Git (`AGENTS.md`, `.agents/skills/meflow-*`, `.agents/agents/meflow-*.md`) with zero duplicated tool directories. Tool-specific adapters (for **Antigravity**, **Claude Code**, **Oh My Pi / OMP**, and **OpenCode**) and external skills (`openspec-*`, `archify`) are initialized locally and gitignored:
 
-- **Engineering Rules**: [AGENTS.md](AGENTS.md) (universal invariants) and [CLAUDE.md](CLAUDE.md) (Claude Code pointer).
-- **Skills** (canonical in [`.agents/skills/`](.agents/skills), symlinked for `.claude/skills/` and `.opencode/skills/`):
-  - Official `openspec-*` workflow skills (`openspec-explore`, `openspec-propose`, `openspec-apply-change`, `openspec-update-change`, `openspec-sync-specs`, `openspec-archive-change`)
-  - `archify` & `archify-pr` — Validated interactive HTML + dual-theme SVG diagrams under `docs/diagrams/` (Archify-only policy; no raw Mermaid blocks)
+```bash
+# Bootstrap local harness adapters for your tool (antigravity | claude | omp | opencode | all)
+./scripts/init-agent.sh claude
+
+# Or bootstrap + install OpenSpec and Archify skills in one command
+./scripts/init-agent.sh all --with-external
+```
+
+See [AI Agent Setup Guide](docs/agent-setup.md) and [scripts/init-agent.sh](scripts/init-agent.sh) for full manual and automated setup instructions.
+
+- **Engineering Rules**: [AGENTS.md](AGENTS.md)
+- **Canonical MeFlow Skills** ([`.agents/skills/`](.agents/skills)):
   - `meflow-issue-spec-sync` — GitHub Issues, PRs, milestones, and OpenSpec lifecycle sync
   - `meflow-dotnet-architecture` — `.NET 10` solution DAG, EF Core 10 multi-provider, `ITenantScoped`, Vault, Outbox, OTel
   - `meflow-mezon-hitl` — `MezonBotPoolManager`, 3.2 KB UTF-16 card chunking, 3-layer `ClientSupplied` guard, DM sync
@@ -79,12 +87,13 @@ This repository is pre-configured for **Antigravity**, **Claude Code**, **Oh My 
   - `meflow-edge-plugin` — `MeFlow.Abstractions`, outbound `meflow-node`, `NodeRouter`, `OfflinePolicy`, `src/Plugins/*`
   - `meflow-blazor-studio` — Blazor WASM Graphite UI, Elsa Studio `/studio`, `/hubs/portal` Approval Inbox, dynamic schema forms
   - `meflow-verify-security` — Pre-PR / pre-archive build, Testcontainers verification, and NFR-1..NFR-6 security audit
-- **Specialized Agents** (mirrored across [`.agents/agents/`](.agents/agents), [`.claude/agents/`](.claude/agents), [`.omp/agents/`](.omp/agents), and [`.opencode/agents/`](.opencode/agents)):
+- **Canonical Agents** ([`.agents/agents/`](.agents/agents)):
   - `meflow-architect-spec` — OpenSpec authoring & GitHub Issue/PR coordination (no `src/` edits)
   - `meflow-backend-engineer` — `Abstractions`, `Protocol`, `Core`, `Persistence`, `Workflows.Elsa`, `Hub`
   - `meflow-mezon-edge-engineer` — `MeFlow.Mezon`, `MeFlow.Node`, `src/Plugins/*`
   - `meflow-frontend-engineer` — `MeFlow.Web.Client` (Blazor WASM, Graphite UI, Elsa Studio)
   - `meflow-security-qa-reviewer` — Read-only verification, Testcontainers, NFR & OpenSpec compliance gate
+- **Self-Installed External Skills**: `openspec-*` ([OpenSpec](https://github.com/Fission-AI/OpenSpec)) and `archify` / `archify-pr` ([Archify](https://github.com/tt-a1i/archify)).
 
 ---
 
@@ -103,6 +112,7 @@ Active roadmap tracking lives on [GitHub Issues & Milestones](https://github.com
 
 - **[Product Requirements Document (PRD)](docs/prd.md)** — Problem statement, SME personas, functional requirements (`FR-1`..`FR-5`), NFRs (`NFR-1`..`NFR-6`), and delivery KPIs.
 - **[System Architecture Blueprint](docs/architecture.md)** — Topology, `.NET 10` solution layout (`MeFlow.slnx`), multi-tenancy & security design, Cloud↔Edge protocol, database schema, and scaling stages.
+- **[AI Agent Setup Guide](docs/agent-setup.md)** — Bootstrap instructions for Antigravity, Claude Code, OMP, OpenCode, OpenSpec, and Archify.
 - **[Capability Map](openspec/specs/README.md)** — Canonical OpenSpec capability paths under `openspec/specs/`.
 - **[Engineering Rules](AGENTS.md)** — Non-negotiable architectural and security invariants.
 - **[Contributing Guide](CONTRIBUTING.md)** — Issue-First workflow, 2-PR rules, and PR checklist.
